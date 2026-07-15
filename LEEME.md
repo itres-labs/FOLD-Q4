@@ -1,14 +1,14 @@
 # FOLD-Q4 para DeepSeek-V4-Flash
 
-FOLD-Q4 consigue que un modelo Mixture-of-Experts demasiado grande pueda caber conservando un conjunto menor de expertos reales y haciendo que los huecos restantes reutilicen al experto conservado más parecido, sin reentrenar el modelo.
+FOLD-Q4 consigue que un modelo Mixture-of-Experts demasiado grande pueda caber en menor espacio conservando un conjunto menor de expertos reales y haciendo que los huecos restantes reutilicen al experto conservado más parecido, sin reentrenar el modelo.
 
-Este repositorio convierte esa idea en una prueba reproducible para GGUF de DeepSeek-V4-Flash sobre un fork fijado de `llama.cpp`. Parte de la consolidación de expertos propuesta por [ConMoE](https://arxiv.org/html/2605.29350v1), pero añade la selección específica, la compactación física del GGUF y el runtime necesario para ejecutarlo con ROCm/HIP.
+Este repositorio convierte esa idea en una prueba reproducible para el GGUF de DeepSeek-V4-Flash sobre un fork de `llama.cpp`. Parte de la consolidación de expertos propuesta por [ConMoE](https://arxiv.org/html/2605.29350v1), pero añade la selección específica, la compactación física del GGUF y el runtime necesario para ejecutarlo con ROCm/HIP.
 
 ## Estado honesto
 
-La configuración demostrada conserva 192 de los 256 expertos en cada una de las 43 capas MoE. El router no cambia: sigue eligiendo seis expertos lógicos por token. El resultado original ocupa cuatro shards y aproximadamente 110,17 GiB.
+La configuración demostrada conserva 192 de los 256 expertos en cada una de las 43 capas MoE. El router no cambia y sigue eligiendo seis expertos lógicos por token. El resultado original ocupa cuatro shards y aproximadamente 110,17 GiB.
 
-La vía probada es:
+El caso probado es exactamente el siguiente:
 
 - `llama.cpp` b9991, commit `e920c523e3b8a0163fe498af5bf90df35ff51d25`.
 - Ryzen AI Max+ 395 / Radeon 8060S (`gfx1151`).
@@ -19,13 +19,13 @@ La vía probada es:
 - Contexto 32.000, batch 2.048 y micro-batch 512.
 - Especulación local `ngram-mod` para la demostración interactiva.
 
-El flag de graphs no desactiva todos los graphs. Rechaza solamente los candidatos que contienen nodos reconocibles de DeepSeek V4. En la plataforma probada, el IQ3 intacto también producía texto corrupto con replay de HIP graphs; por tanto, ese problema no lo creó FOLD.
+El flag de graphs no desactiva todos los graphs. Rechaza solamente los candidatos que contienen nodos reconocibles de DeepSeek V4. En la plataforma probada, el IQ3 original también producía texto corrupto con replay de HIP graphs; por tanto, ese problema no lo creó FOLD.
 
-No afirmamos todavía que FOLD-Q4 iguale al Q4 completo en benchmarks estándar, que reduzca el cómputo por token, que arregle de forma general ROCm ni que sea estado del arte. `PAPER.md` separa con claridad lo demostrado de lo pendiente.
+No afirmamos todavía que FOLD-Q4 iguale al Q4 completo en benchmarks estándar, tampoco que reduzca el cómputo por token, ni tan siquiera que arregle de forma general ROCm. Mucho menos que sea estado del arte. `PAPER.md` separa con claridad lo demostrado de lo pendiente.
 
 ## Qué hace el script
 
-Una sola orden reanudable realiza el proceso completo:
+El script implementa una sola orden reanudable que realiza el proceso completo:
 
 1. Usa el fork indicado o clona el commit exacto probado.
 2. Comprueba y aplica tres parches ordenados.
@@ -114,7 +114,7 @@ Si este repositorio se coloca dentro del fork de `llama.cpp`, puedes omitir `--l
 
 ## Ejecutar la demostración
 
-Cuando todas las puertas hayan pasado:
+Cuando todos los checks hayan pasado:
 
 ```bash
 python3 fold_q4.py demo --work-dir /models/fold-q4-work/reproduction
@@ -136,7 +136,7 @@ python3 fold_q4.py serve \
   --ctx-size 32000
 ```
 
-## Las tres puertas de verdad
+## Los tres checks implementados
 
 | Mapa | Modelo empleado | Qué demuestra |
 |---|---|---|
