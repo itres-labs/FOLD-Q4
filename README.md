@@ -6,7 +6,7 @@ This repository is a reproducible, guarded implementation of that idea for DeepS
 
 ## Status
 
-The demonstrated configuration is:
+The configuration is:
 
 | Item | Tested value |
 |---|---|
@@ -22,9 +22,9 @@ The demonstrated configuration is:
 | Safe graph setting | `GGML_CUDA_GRAPH_DISABLE_DSV4=1` |
 | Demonstrated context | 32,000 tokens, batch 2,048, micro-batch 512 |
 
-This is working research software, not an upstream-ready general solution. The selective DSV4 graph setting is still required on the tested machine. It leaves graph support enabled globally but rejects captured graphs containing DeepSeek-V4-specific nodes. Rejection messages are expected when graph debugging is enabled.
+This is working research software. It's important to note that this isn't an upstream-ready general solution. The selective DSV4 graph setting is still required on the tested machine. It leaves graph support enabled globally but rejects captured graphs containing DeepSeek-V4-specific nodes. Rejection messages are expected when graph debugging is enabled.
 
-The repository does **not** claim that FOLD-Q4 matches the untouched Q4 model on standard benchmarks, reduces per-token MoE compute, fixes ROCm graph replay generally, or establishes a state-of-the-art compression result. `PAPER.md` states exactly what is and is not supported by the evidence.
+Also it's important to remark that the repository does **not** claim that FOLD-Q4 matches the untouched Q4 model on standard benchmarks, reduces per-token MoE compute, fixes ROCm graph replay generally or establishes a state-of-the-art compression result. `PAPER.md` states exactly what is and is not supported by the evidence.
 
 `VALIDATION.md` records which package checks were executed before release and which require the target ROCm machine and model files.
 
@@ -222,7 +222,7 @@ The central idea—retain pretrained experts as prototypes, keep the router-faci
 
 > Yilun Yao, Jiaming Pan, Elsie Dai, Peizhuang Cong, Yaoming Li, and Tong Yang. “ConMoE: Expert-Pool Consolidation via Prototype Reassignment for MoE Compression.” arXiv:2605.29350v1, 2026.
 
-FOLD-Q4 is an adaptation and systems realization, not a renaming of that conceptual contribution. The exact methodological and engineering differences are documented in `PAPER.md`.
+FOLD-Q4 is an adaptation and systems realization. The exact methodological and engineering differences are documented in `PAPER.md`.
 
 DeepSeek-V4-Flash model dimensions are taken from its [official configuration](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/blob/main/config.json). The ROCm runtime investigation is related to [`llama.cpp` issue #25436](https://github.com/ggml-org/llama.cpp/issues/25436).
 
