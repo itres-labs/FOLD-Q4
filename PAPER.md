@@ -8,11 +8,11 @@ Sparse Mixture-of-Experts models activate only a few experts for each token, but
 
 DeepSeek-V4-Flash has 43 hidden layers, 256 routed experts, one shared expert, and top-6 expert selection per token. Sparse routing limits active computation, but all 256 routed experts in every layer normally remain present in storage. A large Q4 GGUF can therefore exceed the capacity of a 128 GB machine even though only six routed experts are used for each token.
 
-The practical goal was narrow:
+The practical goal was:
 
 > Make the existing quantized model physically fit and run locally, while preserving its router and as much pretrained behavior as possible, without training or merging weights.
 
-This is not conventional expert pruning. Deleted logical slots do not disappear from the router. They are represented by retained experts.
+This is not conventional expert pruning because deleted logical slots do not disappear from the router. Instead, they are represented by retained experts.
 
 ## 2. What ConMoE contributes
 
@@ -27,7 +27,7 @@ ConMoE also makes an important accounting distinction. Its paper reports a **log
 
 FOLD-Q4 adopts this central formulation. It should therefore be described as a ConMoE-inspired adaptation and physical systems implementation, not as an independent discovery of prototype reassignment.
 
-## 3. The main difference in one sentence
+## 3. FOLD-Q4: The main difference
 
 ConMoE proposes and evaluates expert reassignment as a general compression method; FOLD-Q4 changes how representatives are selected and implements the missing physical GGUF/runtime path needed to make a specific 155 GB-class DeepSeek-V4-Flash Q4 artifact fit and run on a 128 GB ROCm APU.
 
